@@ -2738,6 +2738,7 @@ async function gerarCard(id) {
     <div class="fato dest"><span>Valor estimado</span><b>${e((fmtMoney(l.valor) || "—").replace(/ /g, " "))}</b></div>
     ${p?.dataEncerramento && fmtDateTime(p.dataEncerramento) !== fmtDateTime(l.dataSessao) ? fato("Prazo de propostas", fmtDateTime(p.dataEncerramento)) : fato("Modalidade", modalidade)}
     ${fato("Garantia de proposta", l.garantiaProposta || l.dadosEdital?.garantia)}
+    ${l.meEpp ? fato("ME/EPP", l.meEpp.texto) : ""}
     ${l.dadosEdital ? fato("Prazo p/ impugnação", l.dadosEdital.impugnacao) : ""}
     ${l.dadosEdital ? fato("Modo de disputa", l.dadosEdital.modoDisputa) : ""}
     ${l.dadosEdital ? fato("Usina de asfalto", l.dadosEdital.usina) : ""}
@@ -2970,6 +2971,8 @@ function objetoBadges(l) {
   const b = [];
   const cp = cidadePrioritaria(l);
   if (cp) b.push(`<span class="badge prio-alta" title="Cidade prioritária da LM">CIDADE PRIORITÁRIA</span>`);
+  if (l.meEpp?.exclusiva) b.push(`<span class="badge prazo5" title="Licitação exclusiva para ME/EPP">EXCLUSIVA ME/EPP</span>`);
+  else if (l.meEpp?.temBeneficio) b.push(`<span class="badge acima500" title="${escapeHtml(l.meEpp.texto || "")}">cota/benefício ME/EPP</span>`);
   if ((l.valor || 0) > 500000) b.push(`<span class="badge acima500" title="Valor estimado acima de R$ 500 mil">acima de R$ 500 mil</span>`);
   const dd = diasParaSessao(l);
   if (dd !== null && dd >= 0 && dd <= 5 && isAtiva(l)) b.push(`<span class="badge prazo5" title="Sessão nos próximos 5 dias">${dd === 0 ? "SESSÃO HOJE" : dd === 1 ? "SESSÃO AMANHÃ" : `sessão em ${dd} dias`}</span>`);

@@ -8,6 +8,7 @@
 #          horario_disputa.py    (lê o horário da disputa nos editais)
 #          preencher_edital.py   (atestados e garantia de proposta: % e valor, lidos do edital/TR)
 #          planilha_itens.py     (% de cada item da planilha orçamentária)
+#          me_epp.py             (exclusiva / cota / sem benefício para ME/EPP, dos itens do PNCP)
 name: Horário da disputa
 
 on:
@@ -58,3 +59,7 @@ jobs:
       - name: Percentual dos itens da planilha
         working-directory: scripts
         run: python planilha_itens.py
+        continue-on-error: true
+      - name: Benefício ME/EPP
+        working-directory: scripts
+        run: python me_epp.py
