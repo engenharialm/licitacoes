@@ -7,6 +7,7 @@
 #  depois: triagem_documentos.py (lê edital/TR/planilhas das obras que o objeto não denuncia)
 #          horario_disputa.py    (lê o horário da disputa nos editais)
 #          preencher_edital.py   (atestados e garantia de proposta: % e valor, lidos do edital/TR)
+#          planilha_itens.py     (% de cada item da planilha orçamentária)
 name: Horário da disputa
 
 on:
@@ -53,3 +54,7 @@ jobs:
       - name: Atestados e garantia de proposta
         working-directory: scripts
         run: python preencher_edital.py
+        continue-on-error: true
+      - name: Percentual dos itens da planilha
+        working-directory: scripts
+        run: python planilha_itens.py
