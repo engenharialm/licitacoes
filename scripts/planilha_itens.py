@@ -112,6 +112,7 @@ def resumo(itens):
 
 def curto(d):
     d = re.sub(r"\s*\(?AF_\d+/\d+\S*\)?", "", d).strip(" .,-")
+    d = re.sub(r"^(SINAPI|SICRO|SEINFRA|SETOP|SICOR|SUDECAP)\s+", "", d, flags=re.I)
     return d[:60].rsplit(" ", 1)[0] if len(d) > 60 else d
 
 
@@ -131,6 +132,11 @@ def gravar(doc_id, l, itens, arq):
         confere = bool(valor) and abs(total - valor) / valor < 0.05
         dados = {"planilhaItens": lista[:40], "planilha": {"versao": VERSAO, "arquivo": arq[:120], "total": round(total, 2),
                                                           "itens": len(lista), "confereValor": confere}}
+        gs = grupos(itens)
+        # texto de edital lido como planilha: um "grupo" com quase tudo, ou nomes que são frases do edital
+        if gs and (gs[0]["pct"] >= 95 or re.match(r"(O|A|AS|OS|DAS?|DOS?|CONSIDERANDO|DESCRI|ANEXO|MATRIZ|FUNDAMENTA|GRUPO \d|LIMPEZA \d)\b",
+                                                  gs[0]["servico"])):
+            confere = False
         if not confere:
             # soma não bate com o valor estimado: provavelmente não é a planilha (ou leitura falhou) -> não grava %
             dados = {"planilha": {"versao": VERSAO, "arquivo": arq[:120], "total": round(total, 2), "itens": len(lista),
