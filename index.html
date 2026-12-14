@@ -2742,7 +2742,11 @@ async function gerarCard(id) {
     ${l.dadosEdital ? fato("Prazo p/ impugnação", l.dadosEdital.impugnacao) : ""}
     ${l.dadosEdital ? fato("Modo de disputa", l.dadosEdital.modoDisputa) : ""}
     ${l.dadosEdital ? fato("Usina de asfalto", l.dadosEdital.usina) : ""}
-    ${l.dadosEdital ? fato("Atestado (quantitativos)", l.dadosEdital.atestado) : ""}
+    ${(() => {   // digitado à mão pela equipe vale mais que o lido automaticamente do edital
+      const manual = (l.atestados || "").trim() && !/^Edital:/.test(l.atestados.trim());
+      if (manual) return fato("Atestado (quantitativos)", linhas.filter(x => !/^não é possível somar/i.test(x)).join("; ") || l.atestados);
+      return l.dadosEdital ? fato("Atestado (quantitativos)", l.dadosEdital.atestado) : "";
+    })()}
     ${l.triagem?.obra ? fato("Obra", l.triagem.obra) : ""}
     ${fato("Região de interesse", reg ? (reg.dentro ? "Dentro" : "Fora") + ` (${reg.km} km de ${reg.base})` : "")}
     ${fato("Nº da licitação", l.numero)}
