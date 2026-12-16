@@ -237,6 +237,23 @@ def gravar(colecao, id_, dados):
             copia = duplicidade.ja_existe(_CONTROLE, dados.get("objeto") or "", dados.get("orgao") or "", dados.get("cidade") or "",
                                           dados.get("numero"), dados.get("dataSessao"))
             if copia:
+                velho = _CONTROLE.get(copia) or {}
+                nova_data = (dados.get("dataSessao") or "")[:16]
+                # republicação (prefeitura publica de novo com nova data): atualiza a data/link do registro que já existe
+                if nova_data and nova_data > (velho.get("dataSessao") or "")[:16] and \
+                        "dataSessao" not in (velho.get("camposEditados") or []):
+                    upd = {"dataSessao": dados["dataSessao"], "suspensa": False,
+                           "observacao": ((velho.get("observacao") or "").strip() +
+                                          f" Republicada: nova sessão {nova_data[8:10]}/{nova_data[5:7]}/{nova_data[:4]} {nova_data[11:16]}.").strip()}
+                    if dados.get("pncp"):
+                        upd["pncp"] = dados["pncp"]
+                    print(f"   republicada: atualizado {copia} para a nova sessão {nova_data}")
+                    if "--teste" not in sys.argv:
+                        mascara = "&".join(f"updateMask.fieldPaths={k}" for k in upd)
+                        h.http(f"{h.DOCS}/{colecao}/{copia}?key={h.CHAVE}&{mascara}", "PATCH",
+                               json.dumps({"fields": {k: campo(v) for k, v in upd.items()}}).encode())
+                    velho.update(upd)
+                    return False
                 print(f"   não lançada: já está no controle como {copia}")
                 return False
         _CONTROLE[id_] = dados
