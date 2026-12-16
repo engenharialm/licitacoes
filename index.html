@@ -3406,11 +3406,12 @@ async function atualizarPncp() {
 
     const lote = new Date().toISOString();
     const entries = [];
-    const vistos = new Set();
+    const vistos = new Set(), vistosCtrl = new Set();   // vistosCtrl: republicação ligada a registro antigo conta como vista
     let novos = 0;
     for (const { best, n } of grupos.values()) {
       const { it, c, id } = best;
       vistos.add(id);
+      if (it.numeroControlePNCP) vistosCtrl.add(it.numeroControlePNCP);
       const pncp = montarPncp(it, c, n);
       const atual = existentes.get(id);
       const copia = !atual && jaNoControle({ objeto: pncp.objeto, orgao: pncp.orgao, cidade: pncp.cidade, numero: pncp.numero, data: pncp.dataEncerramento });
@@ -3434,14 +3435,14 @@ async function atualizarPncp() {
     }
     // o que saiu da lista de propostas abertas: consulta a licitação no PNCP para saber se foi
     // suspensa, remarcada, revogada ou anulada (as encerradas há tempo não precisam ser consultadas)
-    const fora = licitacoes.filter(l => l.origem === "PNCP" && !vistos.has(l.id) && (l.naListaPncp !== false || l.suspensa) &&
+    const fora = licitacoes.filter(l => l.origem === "PNCP" && !vistos.has(l.id) && !vistosCtrl.has(l.pncp?.numeroControle) && (l.naListaPncp !== false || l.suspensa) &&
       (l.suspensa || !l.dataSessao || l.dataSessao >= localIso(new Date(Date.now() - 2 * 86400000))));
     let alteradas = 0;
     for (let i = 0; i < fora.length; i++) {
       const l = fora[i];
       etapa.textContent = `Conferindo situação no PNCP: ${i + 1} de ${fora.length}`;
       const det = await buscarCompra(l);
-      if (!det) { entries.push({ id: l.id, data: { naListaPncp: false, atualizadoEm: lote } }); continue; }
+      if (!det) continue;   // PNCP não respondeu: não esconde a licitação por falha de consulta
       const sit = Number(det.situacaoCompraId), editados = l.camposEditados || [];
       const novaData = det.dataEncerramentoProposta || l.dataSessao;
       const upd = { atualizadoEm: lote, suspensa: sit === 4,

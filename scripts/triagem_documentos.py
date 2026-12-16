@@ -242,7 +242,7 @@ def gravar(colecao, id_, dados):
                 # republicação (prefeitura publica de novo com nova data): atualiza a data/link do registro que já existe
                 if nova_data and nova_data > (velho.get("dataSessao") or "")[:16] and \
                         "dataSessao" not in (velho.get("camposEditados") or []):
-                    upd = {"dataSessao": dados["dataSessao"], "suspensa": False,
+                    upd = {"dataSessao": dados["dataSessao"], "suspensa": False, "naListaPncp": True,
                            "observacao": ((velho.get("observacao") or "").strip() +
                                           f" Republicada: nova sessão {nova_data[8:10]}/{nova_data[5:7]}/{nova_data[:4]} {nova_data[11:16]}.").strip()}
                     if dados.get("pncp"):
