@@ -96,9 +96,10 @@ def candidata(objeto):
 
 def abertas_mg():
     data_final = (datetime.now() + timedelta(days=400)).strftime("%Y%m%d")
-    vistos = {}
-    for mod in MODALIDADES:
-        pag, total = 1, 1
+    vistos, falhas = {}, []
+    # 1ª passada: todas as páginas; 2ª e 3ª: só as que falharam (falha na página 1 escondia a modalidade inteira)
+    def percorrer(mod, pag, so_esta):
+        total = pag
         while pag <= total:
             url = (f"https://pncp.gov.br/api/consulta/v1/contratacoes/proposta?dataFinal={data_final}&uf=MG"
                    f"&codigoModalidadeContratacao={mod}&tamanhoPagina=50&pagina={pag}")
@@ -107,14 +108,27 @@ def abertas_mg():
                 j = json.loads(bruto) if bruto else {"data": [], "totalPaginas": 0}
             except Exception as e:
                 print(f"falha {MODALIDADES[mod]} p.{pag}: {e}")
+                falhas.append((mod, pag, so_esta or pag > 1))
                 pag += 1
                 continue
-            total = j.get("totalPaginas") or 0
+            total = pag if so_esta else (j.get("totalPaginas") or 0)
             for it in j.get("data") or []:
                 if it.get("numeroControlePNCP"):
                     vistos.setdefault(it["numeroControlePNCP"], it)
             pag += 1
             time.sleep(1.2)
+
+    for mod in MODALIDADES:
+        percorrer(mod, 1, False)
+    for _ in range(2):
+        if not falhas:
+            break
+        time.sleep(30)
+        pendentes, falhas[:] = list(falhas), []
+        for p in pendentes:
+            percorrer(*p)
+    if falhas:
+        print(f"ATENÇÃO: {len(falhas)} página(s) do PNCP não lidas nem após repetir")
     return list(vistos.values())
 
 

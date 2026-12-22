@@ -14,7 +14,25 @@ from entendimento import entender
 
 RX_CALC = re.compile(r"calcamento|bloquete|intertravad|sextavad|paralelep|polied|\bpedra\b|blocos? de concreto")
 RX_ASF = re.compile(r"asfalt|cbuq|betuminoso|recapeamento|microrrevestimento|tratamento superficial|\btsd\b|\bpmf\b|tapa\s*-?\s*buracos?|fresagem")
+# tipos de obra que a Nayara mandou incluir (22/12/2026): entram mesmo sem asfalto no objeto
+TIPOS_EXTRA = [
+    ("Meio-fio / sarjeta / bocas de lobo", re.compile(r"meios?\s*-?\s*fios?|sarjetas?|bocas? de lobo")),
+    ("Lombadas / travessias elevadas", re.compile(r"ondulac(ao|oes) transversa|travessias? elevadas?|lombadas?|quebra-?\s?molas?")),
+    ("Manutenção de vias em calçamento / bloco", re.compile(
+        r"(manuten|conserva|recompos)\w* (e \w+ )?(d[aeo]s? |de )?(vias?|ruas?|pavimenta\w*|calcamentos?)\b.*(calcamento|paralelep|sextavad|bloquete|intertravad)")),
+]
+RX_NAO_VIA = re.compile(r"\bpracas?\b|quadra|campo de futebol|cemiterio")
 RX_ORGAO = re.compile(r"departamento nacional de infra|\bdnit\b|estradas de rodagem|\bder\s*-?\s*mg\b|\bdeer\b")
+
+
+def tipo_extra(n):
+    if t.RX_PREDIO.search(n) or RX_NAO_VIA.search(n) or t.RX_TEC.search(n):
+        return None
+    # obra nova de bloquete/calçamento continua fora, mesmo citando meio-fio
+    nomes = [nome for nome, rx in TIPOS_EXTRA if rx.search(n)]
+    if RX_CALC.search(n) and TIPOS_EXTRA[2][0] not in nomes:
+        return None
+    return ", ".join(nomes) or None
 
 
 def classificar(objeto, orgao):
@@ -30,6 +48,9 @@ def classificar(objeto, orgao):
         nomes = [s[0] for s in t.SERVICOS_LM if s[1].search(n)]
         sigla = "DNIT" if re.search(r"infra|dnit", h.norm(orgao)) else "DER-MG"
         return f"Órgão prioritário ({sigla})" + (": " + ", ".join(nomes) if nomes else ": obra/serviço rodoviário"), "alta"
+    extra = tipo_extra(n)
+    if extra and (RX_CALC.search(n) or not t.objeto_aceito_pelo_site(n)) and not RX_ASF.search(n):
+        return "Objeto: " + extra, "normal"
     if not t.objeto_aceito_pelo_site(n) or (RX_CALC.search(n) and not RX_ASF.search(n)):
         return None
     servicos = [s for s in t.SERVICOS_LM if s[1].search(n) and (s[2] or not t.RX_PREDIO.search(n))]
@@ -76,6 +97,9 @@ def main():
         # entendimento prévio: que obra é; se o objeto não deixa claro, os documentos decidem
         valor = it.get("valorTotalEstimado") or None
         e = entender(it.get("objetoCompra") or "", valor)
+        extra = tipo_extra(h.norm(it.get("objetoCompra") or ""))
+        if extra and motivo == "Objeto: " + extra:
+            e.update(perfil="sim", tipo=extra, resumo=" · ".join([extra] + e["resumo"].split(" · ")[1:]))
         anexos = "ok"
         if e["perfil"] == "conferir" and not motivo.startswith("Órgão prioritário"):
             texto, n_anexos, n_lidos = t.ler_anexos(it)
