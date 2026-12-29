@@ -17,6 +17,7 @@ TIPOS = [   # (nome, regex, perfil) — a primeira que bater define o tipo
     ("Pavimentação (tipo a confirmar)", r"pavimenta", "conferir"),
     ("Duplicação / implantação de rodovia", r"duplica|implantacao (e pavimentacao )?d[ae] (rodovia|trecho|estrada)", "sim"),
     ("Melhoria / conservação de estradas e vias", r"(conserva|manuten|recupera|melhoria|readequa|restaura)\w* (d[aeo]s? |de |em |nas? )?(malha viaria|vias?|estradas?|rodovias?|vicinais?|ruas?)", "conferir"),
+    ("Implantação / duplicação de avenida ou via", r"(implantacao|abertura|prolongamento|duplicacao|construcao|requalificacao) (d[aeo]s? |de )?(nov[ao]s? )?(avenidas?|ruas?|vias?|contorno|anel viario|corredor viario)\b", "conferir"),
     ("Infraestrutura viária / urbana", r"infraestrutura (viaria|urbana|rural)|obras? viarias?|sistema viario", "conferir"),
     ("Ponte / obra de arte especial", r"\bpontes?\b|viaduto|obras? de artes? especia|\boae\b|encabecamento", "conferir"),
     ("Estabilização de taludes / contenção", r"talude|contencao|eliminacao de pontos criticos|erosao", "conferir"),

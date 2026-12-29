@@ -49,6 +49,9 @@ def http(url, metodo="GET", corpo=None, tentativas=3):
                 return r.read()
         except Exception as e:
             if t == tentativas - 1:
+                if url.startswith("https://firestore") and getattr(e, "code", None) not in (None, 404):
+                    # aparece nas anotações da rodada no GitHub (ex.: 429 = cota diária do banco esgotada)
+                    print(f"::error::Banco (Firestore) recusou o acesso: HTTP {e.code} {e.reason}", flush=True)
                 raise
             time.sleep(5 * (t + 1))
 

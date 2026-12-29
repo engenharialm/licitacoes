@@ -54,7 +54,8 @@ SERVICOS_LM = [
 ]
 SERVICOS_LM = [(n, re.compile(rx), alta) for n, rx, alta in SERVICOS_LM]
 RX_PAV = re.compile(r"pavimenta|asfalt|cbuq|recapeamento|micro\s*-?\s*revestimento|microrrevestimento|tratamento superficial|\btsd\b|\btss\b|tapa\s*-?\s*buracos?|fresagem")
-RX_VIARIO = re.compile(r"infraestrutura viaria|infraestrutura urbana|infraestrutura rural|melhorias? (de|da|na) infraestrutura|obras? viarias?|sistema viario|alargamento d[aeo]s? (rua|avenida|via)")
+RX_VIARIO = re.compile(r"infraestrutura viaria|infraestrutura urbana|infraestrutura rural|melhorias? (de|da|na) infraestrutura|obras? viarias?|sistema viario|alargamento d[aeo]s? (rua|avenida|via)"
+                       r"|(implantacao|abertura|prolongamento|duplicacao|construcao|requalificacao) (d[aeo]s? |de )?(nov[ao]s? )?(avenidas?|ruas?|vias?|contorno|anel viario|corredor viario)\b(?! de esgoto)")
 RX_PREDIO = re.compile(r"escola|creche|predios?\b|edificac|edificio|\bubs\b|unidade basica|hospital|ginasio|credenciamento|madeira")
 RX_EXCLUIR = re.compile(r"banheiros? quimicos|\bcaminh(ao|oes)\b|\bveiculos?\b|vassour|ferramentas|placa vibratoria|formas? para bloquete|\bpneus?\b|uniformes?\b")
 RX_TEC = re.compile(r"\b(consultoria|gerenciamento|supervisao|fiscalizacao)\b|elaboracao de (estudos|projetos?)")
