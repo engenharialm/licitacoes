@@ -3448,7 +3448,7 @@ async function atualizarPncp() {
       const upd = { atualizadoEm: lote, suspensa: sit === 4,
         pncp: { ...l.pncp, situacao: det.situacaoCompraNome || "", dataAbertura: det.dataAberturaProposta || "", dataEncerramento: det.dataEncerramentoProposta || "" },
         // revogada/anulada sai; suspensa fica; divulgada com sessão futura (ex.: propostas ainda não abertas) fica
-        naListaPncp: sit === 4 || (sit === 1 && novaData >= agora) };
+        naListaPncp: sit === 4 || (sit === 1 && (novaData >= agora || (editados.includes("dataSessao") && (l.dataSessao || "") >= agora))) };   // data remarcada à mão vale mais que a do PNCP
       if (!editados.includes("dataSessao")) { upd.dataSessao = horaDaDisputa(l, det.dataEncerramentoProposta || "") || novaData; Object.assign(upd, mudancaDeSessao(l, novaData, lote)); }
       if (upd.suspensa !== !!l.suspensa || upd.remarcacao) { alteradas++; log(`${upd.suspensa ? "SUSPENSA" : upd.remarcacao ? "REMARCADA" : det.situacaoCompraNome}: ${l.orgao} — ${l.numero}`); }
       entries.push({ id: l.id, data: upd });
